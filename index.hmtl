@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGENTE PRO</title>
+
+<style>
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif;
+  background:#f4f6fa;
+  color:#172033;
+}
+header{
+  background:linear-gradient(135deg,#1261e8,#2639b8);
+  color:white;
+  padding:28px 20px;
+  border-radius:0 0 25px 25px;
+}
+h1{margin:0;font-size:30px}
+h2{margin:0 0 10px 0;font-size:20px}
+h3{margin:14px 0 8px 0;font-size:16px}
+.subtitle{opacity:.85;margin-top:5px}
+.container{padding:18px;max-width:680px;margin:0 auto}
+.cards{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.card{
+  background:white;
+  padding:18px;
+  border-radius:18px;
+  box-shadow:0 3px 12px rgba(0,0,0,0.06);
+}
+.card small{color:#667085;display:block}
+.value{font-size:22px;font-weight:700;margin-top:7px}
+button{
+  border:0;
+  border-radius:14px;
+  padding:15px;
+  font-size:16px;
+  font-weight:600;
+  background:#1261e8;
+  color:white;
+  width:100%;
+  margin-top:12px;
+  cursor:pointer;
+}
+button:active{opacity:.88}
+.btn-small{
+  width:auto;
+  margin-top:0;
+  padding:9px 12px;
+  font-size:13px;
+  border-radius:10px;
+}
+.btn-secondary{
+  background:#eef2ff;
+  color:#1261e8;
+}
+.btn-danger{
+  background:#fef2f2;
+  color:#c62828;
+}
+.btn-neutral{
+  background:#f1f5f9;
+  color:#334155;
+}
+input, select{
+  width:100%;
+  box-sizing:border-box;
+  padding:14px;
+  margin-top:8px;
+  border:1px solid #d0d5dd;
+  border-radius:12px;
+  font-size:16px;
+  background:#fff;
+  color:#172033;
+}
+.grid-2{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.field-label{
+  display:block;
+  font-size:13px;
+  font-weight:600;
+  color:#475467;
+  margin-top:10px;
+}
+.section{margin-top:22px}
+.green{color:#16a05d}
+.muted{color:#667085;font-size:14px;margin-top:4px}
+.box-bozza{
+  margin-top:14px;
+  padding:12px;
+  background:#f8fafc;
+  border:1px solid #e2e8f0;
+  border-radius:14px;
+}
+.riga-ordine{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:10px;
+  padding:10px 0;
+  border-top:1px solid #e2e8f0;
+}
+.riga-ordine:first-child{
+  border-top:0;
+  padding-top:0;
+}
+.filter-summary{
+  margin-top:10px;
+  padding:10px 12px;
+  background:#f8fafc;
+  border-radius:12px;
+  font-size:14px;
+}
+.list-item{
+  border-top:1px solid #eef0f4;
+  padding-top:12px;
+  margin-top:12px;
+}
+.list-item:first-child{
+  border-top:0;
+  padding-top:0;
+  margin-top:8px;
+}
+.item-actions{
+  display:flex;
+  gap:8px;
+  margin-top:8px;
+  flex-wrap:wrap;
+}
+.toast{
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#172033;
+  color:white;
+  padding:12px 18px;
+  border-radius:12px;
+  font-size:14px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.2);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .2s ease;
+  z-index:999;
+}
+.toast.show{opacity:1}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>AGENTE PRO</h1>
+  <div class="subtitle">Gestionale commerciale</div>
+</header>
+
+<div class="container">
+
+  <div class="cards">
+    <div class="card">
+      <small>Fatturato</small>
+      <div class="value" id="fatturato">€ 0,00</div>
+    </div>
+    <div class="card">
+      <small>Provvigioni</small>
+      <div class="value green" id="provvigioni">€ 0,00</div>
+    </div>
+    <div class="card">
+      <small>Ordini</small>
+      <div class="value" id="ordini">0</div>
+    </div>
+    <div class="card">
+      <small>Clienti / Mandanti</small>
+      <div class="value" id="contatoriAnagrafica">0 / 0</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="card">
+      <h2>Nuova azienda mandante</h2>
+      <input id="nomeMandante" placeholder="Nome azienda mandante">
+      <input id="provMandante" placeholder="Provvigione base %" type="number" step="0.01">
+      <button type="button" onclick="aggiungiMandante()">Aggiungi mandante</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="card">
+      <h2>Elenco aziende mandanti</h2>
+      <div id="elencoMandanti">Nessuna azienda mandante salvata.</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="card">
+      <h2>Nuovo cliente</h2>
+      <input id="nomeCliente" placeholder="Nome / Ragione sociale">
+      <input id="destinazioneCliente" placeholder="Destinazione merce (indirizzo, CAP, città)">
+      <input id="provCliente" placeholder="Provvigione cliente %" type="number" step="0.01">
+      <button type="button" onclick="aggiungiCliente()">Aggiungi cliente</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="card">
+      <h2>Elenco clienti</h2>
+      <div id="elencoClienti">Nessun cliente salvato.</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="card">
+      <h2>Nuovo articolo a listino</h2>
+      <label class="field-label" for="mandanteProdotto">Azienda mandante</label>
+      <select id="mandanteProdotto" onchange="autocompilaProvArticoloDaMandante()">
+        <option value="">Seleziona azienda mandante</option>
+      </select>
+      <input id="nomeProdotto" placeholder="Codice / Nome articolo">
+      <div class="grid-2">
+        <input id="prezzoProdotto" placeholder="Prezzo netto €" type="number" step="0.01">
+        <input id="provProdotto" placeholder="Provvigione %" type="number" step="0.01">
+      </div>
+      <button type="button" onclick="aggiungiProdotto()">Aggiungi articolo a listino</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="card">
+      <h2>Listino articoli per mandante</h2>
+      <select id="filtroListinoMandante" onchange="aggiornaElencoProdotti()">
+        <option value="">Tutti i mandanti</option>
+      </select>
+      <div id="elencoProdotti">Nessun articolo salvato.</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="card">
+      <h2>Nuovo ordine</h2>
+      <label class="field-label" for="dataOrdine">Data ordine</label>
+      <input id="dataOrdine" type="date">
+
+      <label class="field-label" for="mandanteOrdine">Azienda mandante</label>
+      <select id="mandanteOrdine" onchange="cambioMandanteOrdine()">
+        <option value="">Seleziona azienda mandante</option>
+      </select>
+
+      <input id="clienteOrdine" list="listaClienti" placeholder="Cliente" oninput="autocompilaDaCliente()">
+      <datalist id="listaClienti"></datalist>
+
+      <input id="destinazioneOrdine" placeholder="Destinazione merce">
+
+      <h3>Aggiungi articolo all'ordine</h3>
+      <input id="prodottoOrdine" list="listaProdotti" placeholder="Articolo del mandante" oninput="autocompilaDaProdotto()">
+      <datalist id="listaProdotti"></datalist>
+
+      <div class="grid-2">
+        <input id="quantita" placeholder="Quantità" type="number" step="1" value="1">
+        <input id="prezzoOrdine" placeholder="Prezzo netto €" type="number" step="0.01">
+      </div>
+      <input id="provOrdine" placeholder="Provvigione riga %" type="number" step="0.01">
+      <button type="button" class="btn-secondary" onclick="aggiungiRigaAllOrdine()">+ Aggiungi riga articolo</button>
+
+      <div class="box-bozza">
+        <div class="muted" style="margin-top:0"><b>Articoli nell'ordine corrente</b></div>
+        <div id="righeOrdineBozza" class="muted">Nessun articolo aggiunto all'ordine.</div>
+        <div id="totaliBozza" class="filter-summary" style="display:none"></div>
+      </div>
+
+      <input id="noteOrdine" placeholder="Note ordine (es. scarico, orari, urgenza)">
+      <button type="button" onclick="aggiungiOrdine()">Salva ordine completo</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="card">
+      <h2>Riepilogo per azienda mandante</h2>
+      <div id="riepilogoMandanti">Nessun dato disponibile.</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="card">
+      <h2>Storico ordini</h2>
+      <select id="filtroMandante" onchange="aggiornaStoricoOrdini()">
+        <option value="">Tutte le aziende mandanti</option>
+      </select>
+      <select id="filtroMese" onchange="aggiornaStoricoOrdini()">
+        <option value="">Tutti i mesi</option>
+      </select>
+      <div id="riepilogoFiltroOrdini" class="filter-summary" style="display:none"></div>
+      <div id="storicoOrdini">Nessun ordine inserito.</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="card">
+      <h2>Backup e dati</h2>
+      <div class="muted">Salva i tuoi dati su file JSON o ripristina un backup precedente.</div>
+      <div class="item-actions" style="margin-top:12px">
+        <button type="button" class="btn-small btn-secondary" onclick="esportaBackup()">Scarica backup</button>
+        <button type="button" class="btn-small btn-neutral" onclick="document.getElementById('fileBackup').click()">Ripristina backup</button>
+        <button type="button" class="btn-small btn-danger" onclick="azzeraTuttiDati()">Azzera dati</button>
+      </div>
+      <input id="fileBackup" type="file" accept=".json,application/json" style="display:none" onchange="importaBackup(event)">
+    </div>
+  </div>
+
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+let memoriaLocale = {};
+let toastTimer = null;
+
+function mostraAvviso(messaggio) {
+  const el = document.getElementById("toast");
+  el.textContent = messaggio;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.classList.remove("show");
+  }, 2400);
+}
+
+function leggiStorage(chiave) {
+  try {
+    return localStorage.getItem(chiave);
+  } catch (e) {
+    return memoriaLocale[chiave] || null;
+  }
+}
+
+function scriviStorage(chiave, valore) {
+  try {
+    localStorage.setItem(chiave, valore);
+  } catch (e) {
+    memoriaLocale[chiave] = valore;
+  }
+}
+
+let mandanti = JSON.parse(leggiStorage("mandanti") || "[]");
+let clienti = JSON.parse(leggiStorage("clienti") || "[]");
+let prodotti = JSON.parse(leggiStorage("prodotti") || "[]");
+let ordini = JSON.parse(leggiStorage("ordini") || "[]");
+let righeOrdineBozza = [];
+
+function normalizzaOrdine(o) {
+  if (Array.isArray(o.righe) && o.righe.length) {
+    const totale = o.righe.reduce((s, r) => s + (Number(r.totale) || 0), 0);
+    const provvigione = o.righe.reduce((s, r) => s + (Number(r.provvigione) || 0), 0);
+    return { ...o, totale, provvigione };
+  }
+  const quantita = Number(o.quantita) || 1;
+  const totale = Number(o.totale) || 0;
+  const provvigione = Number(o.provvigione) || 0;
+  const prezzoUnitario = quantita ? totale / quantita : totale;
+  const provPerc = totale ? (provvigione * 100) / totale : 0;
+  return {
+    ...o,
+    righe: [{
+      prodotto: o.prodotto || "Articolo",
+      quantita,
+      prezzo: prezzoUnitario,
+      provPerc,
+      totale,
+      provvigione
+    }],
+    totale,
+    provvigione
+  };
+}
+
+ordini = ordini.map(normalizzaOrdine);
+
+function oggiIso() {
+  const d = new Date();
+  const anno = d.getFullYear();
+  const mese = String(d.getMonth() + 1).padStart(2, "0");
+  const giorno = String(d.getDate()).padStart(2, "0");
+  return `${anno}-${mese}-${giorno}`;
+}
+
+function isoToItaliano(dataIso) {
+  if (!dataIso) return new Date().toLocaleDateString("it-IT");
+  const parti = String(dataIso).split("-");
+  if (parti.length === 3) {
+    return `${parti[2]}/${parti[1]}/${parti[0]}`;
+  }
+  return dataIso;
+}
+
+function impostaDataDefault() {
+  const campoData = document.getElementById("dataOrdine");
+  if (campoData && !campoData.value) {
+    campoData.value = oggiIso();
+  }
+}
+
+function euro(numero) {
+  return new Intl.NumberFormat("it-IT", {
+    style: "currency",
+    currency: "EUR"
+  }).format(Number(numero) || 0);
+}
+
+function escapeHtml(testo) {
+  return String(testo || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function estraiMeseAnno(dataStr) {
+  if (!dataStr) return "";
+  const parti = String(dataStr).split("/");
+  if (parti.length === 3) {
+    const mese = parti[1].padStart(2, "0");
+    const anno = parti[2];
+    return `${mese}/${anno}`;
+  }
+  return "";
+}
+
+function salva() {
+  scriviStorage("mandanti", JSON.stringify(mandanti));
+  scriviStorage("clienti", JSON.stringify(clienti));
+  scriviStorage("prodotti", JSON.stringify(prodotti));
+  scriviStorage("ordini", JSON.stringify(ordini));
+  aggiorna();
+}
+
+function aggiungiMandante() {
+  const nome = document.getElementById("nomeMandante").value.trim();
+  const prov = parseFloat(document.getElementById("provMandante").value) || 0;
+
+  if (!nome) {
+    alert("Inserisci il nome dell'azienda mandante");
+    return;
+  }
+
+  mandanti.push({
+    nome,
+    provvigione: prov
+  });
+
+  document.getElementById("nomeMandante").value = "";
+  document.getElementById("provMandante").value = "";
+  salva();
+  mostraAvviso("Mandante aggiunta");
+}
+
+function usaMandanteInOrdine(indice) {
+  const m = mandanti[indice];
+  if (!m) return;
+
+  const selMandante = document.getElementById("mandanteOrdine");
+  selMandante.value = m.nome;
+  cambioMandanteOrdine();
+  document.getElementById("clienteOrdine").focus();
+}
+
+function eliminaMandante(indice) {
+  const m = mandanti[indice];
+  if (!m) return;
+  if (!confirm(`Vuoi eliminare la mandante "${m.nome}"?`)) return;
+
+  mandanti.splice(indice, 1);
+  salva();
+  mostraAvviso("Mandante eliminata");
+}
+
+function aggiungiCliente() {
+  const nome = document.getElementById("nomeCliente").value.trim();
+  const destinazione = document.getElementById("destinazioneCliente").value.trim();
+  const prov = parseFloat(document.getElementById("provCliente").value) || 0;
+
+  if (!nome) {
+    alert("Inserisci il nome del cliente");
+    return;
+  }
+
+  clienti.push({
+    nome,
+    destinazione,
+    provvigione: prov
+  });
+
+  document.getElementById("nomeCliente").value = "";
+  document.getElementById("destinazioneCliente").value = "";
+  document.getElementById("provCliente").value = "";
+  salva();
+  mostraAvviso("Cliente aggiunto");
+}
+
+function usaClienteInOrdine(indice) {
+  const c = clienti[indice];
+  if (!c) return;
+
+  document.getElementById("clienteOrdine").value = c.nome;
+  document.getElementById("destinazioneOrdine").value = c.destinazione || "";
+  if (c.provvigione && !document.getElementById("provOrdine").value) {
+    document.getElementById("provOrdine").value = c.provvigione;
+  }
+  document.getElementById("prodottoOrdine").focus();
+}
+
+function eliminaCliente(indice) {
+  const c = clienti[indice];
+  if (!c) return;
+  if (!confirm(`Vuoi eliminare il cliente "${c.nome}"?`)) return;
+
+  clienti.splice(indice, 1);
+  salva();
+  mostraAvviso("Cliente eliminato");
+}
+
+function autocompilaProvArticoloDaMandante() {
+  const nomeMandante = document.getElementById("mandanteProdotto").value.trim().toLowerCase();
+  const trovata = mandanti.find(m => m.nome.toLowerCase() === nomeMandante);
+  const provInput = document.getElementById("provProdotto");
+  if (trovata && !provInput.value) {
+    provInput.value = trovata.provvigione || 0;
+  }
+}
+
+function aggiungiProdotto() {
+  const mandante = document.getElementById("mandanteProdotto").value.trim();
+  const nome = document.getElementById("nomeProdotto").value.trim();
+  const prezzo = parseFloat(document.getElementById("prezzoProdotto").value) || 0;
+  const prov = parseFloat(document.getElementById("provProdotto").value) || 0;
+
+  if (!nome) {
+    alert("Inserisci il codice o nome dell'articolo");
+    return;
+  }
+
+  prodotti.push({ mandante, nome, prezzo, provvigione: prov });
+  document.getElementById("nomeProdotto").value = "";
+  document.getElementById("prezzoProdotto").value = "";
+  document.getElementById("provProdotto").value = "";
+  salva();
+  mostraAvviso("Articolo aggiunto al listino");
+}
+
+function usaProdottoInOrdine(indice) {
+  const p = prodotti[indice];
+  if (!p) return;
+
+  if (p.mandante) {
+    const selMandante = document.getElementById("mandanteOrdine");
+    selMandante.value = p.mandante;
+    aggiornaDatalistProdotti();
+  }
+  document.getElementById("prodottoOrdine").value = p.nome;
+  document.getElementById("prezzoOrdine").value = p.prezzo || 0;
+  document.getElementById("provOrdine").value = p.provvigione || 0;
+  document.getElementById("quantita").focus();
+}
+
+function eliminaProdotto(indice) {
+  const p = prodotti[indice];
+  if (!p) return;
+  if (!confirm(`Vuoi eliminare l'articolo "${p.nome}"?`)) return;
+
+  prodotti.splice(indice, 1);
+  salva();
+  mostraAvviso("Articolo eliminato");
+}
+
+function trovaProvvigioneDefault() {
+  const nomeMandante = document.getElementById("mandanteOrdine").value.trim().toLowerCase();
+  const trovataMandante = mandanti.find(m => m.nome.toLowerCase() === nomeMandante);
+  if (trovataMandante) return Number(trovataMandante.provvigione) || 0;
+
+  const nomeCliente = document.getElementById("clienteOrdine").value.trim().toLowerCase();
+  const trovatoCliente = clienti.find(c => c.nome.toLowerCase() === nomeCliente);
+  if (trovatoCliente) return Number(trovatoCliente.provvigione) || 0;
+
+  return 0;
+}
+
+function cambioMandanteOrdine() {
+  aggiornaDatalistProdotti();
+  const provInput = document.getElementById("provOrdine");
+  const nomeMandante = document.getElementById("mandanteOrdine").value.trim().toLowerCase();
+  const trovata = mandanti.find(m => m.nome.toLowerCase() === nomeMandante);
+  if (trovata) {
+    provInput.value = trovata.provvigione || 0;
+  }
+}
+
+function autocompilaDaCliente() {
+  const nome = document.getElementById("clienteOrdine").value.trim().toLowerCase();
+  const trovato = clienti.find(c => c.nome.toLowerCase() === nome);
+  const destInput = document.getElementById("destinazioneOrdine");
+  const provInput = document.getElementById("provOrdine");
+
+  if (trovato) {
+    if (trovato.destinazione) {
+      destInput.value = trovato.destinazione;
+    }
+    if (trovato.provvigione && !provInput.value) {
+      provInput.value = trovato.provvigione;
+    }
+  }
+}
+
+function autocompilaDaProdotto() {
+  const nome = document.getElementById("prodottoOrdine").value.trim().toLowerCase();
+  const nomeMandante = document.getElementById("mandanteOrdine").value.trim().toLowerCase();
+
+  let trovato = prodotti.find(
+    p => p.nome.toLowerCase() === nome && (!nomeMandante || (p.mandante || "").toLowerCase() === nomeMandante)
+  );
+  if (!trovato) {
+    trovato = prodotti.find(p => p.nome.toLowerCase() === nome);
+  }
+
+  if (trovato) {
+    document.getElementById("prezzoOrdine").value = trovato.prezzo || 0;
+    document.getElementById("provOrdine").value = trovato.provvigione || 0;
+  }
+}
+
+function aggiungiRigaAllOrdine() {
+  const prodotto = document.getElementById("prodottoOrdine").value.trim();
+  const quantita = parseFloat(document.getElementById("quantita").value) || 0;
+  const prezzo = parseFloat(document.getElementById("prezzoOrdine").value) || 0;
+  const provRaw = document.getElementById("provOrdine").value;
+  const provPerc = provRaw !== "" ? (parseFloat(provRaw) || 0) : trovaProvvigioneDefault();
+
+  if (!prodotto || quantita <= 0 || prezzo <= 0) {
+    alert("Inserisci articolo, quantità e prezzo netto");
+    return;
+  }
+
+  const totale = quantita * prezzo;
+  const provvigione = (totale * provPerc) / 100;
+
+  righeOrdineBozza.push({
+    prodotto,
+    quantita,
+    prezzo,
+    provPerc,
+    totale,
+    provvigione
+  });
+
+  document.getElementById("prodottoOrdine").value = "";
+  document.getElementById("quantita").value = "1";
+  document.getElementById("prezzoOrdine").value = "";
+  document.getElementById("provOrdine").value = trovaProvvigioneDefault() || "";
+
+  aggiornaBozzaOrdine();
+  mostraAvviso("Articolo aggiunto all'ordine");
+}
+
+function rimuoviRigaBozza(indice) {
+  righeOrdineBozza.splice(indice, 1);
+  aggiornaBozzaOrdine();
+}
+
+function aggiornaBozzaOrdine() {
+  const box = document.getElementById("righeOrdineBozza");
+  const totBox = document.getElementById("totaliBozza");
+
+  if (!righeOrdineBozza.length) {
+    box.innerHTML = "Nessun articolo aggiunto all'ordine.";
+    totBox.style.display = "none";
+    return;
+  }
+
+  box.innerHTML = righeOrdineBozza.map((r, idx) => `
+    <div class="riga-ordine">
+      <div>
+        <div><b>${escapeHtml(r.prodotto)}</b> (x${escapeHtml(r.quantita)})</div>
+        <div class="muted">Prezzo: ${euro(r.prezzo)} • Provv.: ${Number(r.provPerc || 0).toFixed(2)}%</div>
+        <div>Totale riga: <b>${euro(r.totale)}</b> • <span class="green">Provv.: ${euro(r.provvigione)}</span></div>
+      </div>
+      <button type="button" class="btn-small btn-danger" onclick="rimuoviRigaBozza(${idx})">Rimuovi</button>
+    </div>
+  `).join("");
+
+  const totOrdine = righeOrdineBozza.reduce((s, r) => s + (Number(r.totale) || 0), 0);
+  const provOrdine = righeOrdineBozza.reduce((s, r) => s + (Number(r.provvigione) || 0), 0);
+
+  totBox.style.display = "block";
+  totBox.innerHTML =
+    `Articoli: <b>${righeOrdineBozza.length}</b> • ` +
+    `Totale ordine: <b>${euro(totOrdine)}</b> • ` +
+    `<span class="green">Provvigioni: <b>${euro(provOrdine)}</b></span>`;
+}
+
+function aggiungiOrdine() {
+  const dataInput = document.getElementById("dataOrdine").value;
+  const mandante = document.getElementById("mandanteOrdine").value.trim() || "Non specificata";
+  const cliente = document.getElementById("clienteOrdine").value.trim();
+  const clienteSalvato = clienti.find(c => c.nome.toLowerCase() === cliente.toLowerCase());
+  const destinazione =
+    document.getElementById("destinazioneOrdine").value.trim() ||
+    (clienteSalvato ? clienteSalvato.destinazione || "" : "");
+  const note = document.getElementById("noteOrdine").value.trim();
+
+  if (!cliente) {
+    alert("Inserisci il cliente");
+    return;
+  }
+
+  let righeFinali = [...righeOrdineBozza];
+
+  if (!righeFinali.length) {
+    const prodottoSingolo = document.getElementById("prodottoOrdine").value.trim();
+    const quantitaSingola = parseFloat(document.getElementById("quantita").value) || 1;
+    const prezzoSingolo = parseFloat(document.getElementById("prezzoOrdine").value) || 0;
+    const provRaw = document.getElementById("provOrdine").value;
+    const provSingola = provRaw !== "" ? (parseFloat(provRaw) || 0) : trovaProvvigioneDefault();
+
+    if (prodottoSingolo && prezzoSingolo > 0 && quantitaSingola > 0) {
+      const totaleRiga = quantitaSingola * prezzoSingolo;
+      const provRiga = (totaleRiga * provSingola) / 100;
+      righeFinali.push({
+        prodotto: prodottoSingolo,
+        quantita: quantitaSingola,
+        prezzo: prezzoSingolo,
+        provPerc: provSingola,
+        totale: totaleRiga,
+        provvigione: provRiga
+      });
+    }
+  }
+
+  if (!righeFinali.length) {
+    alert("Aggiungi almeno un articolo all'ordine");
+    return;
+  }
+
+  const totale = righeFinali.reduce((s, r) => s + (Number(r.totale) || 0), 0);
+  const commissione = righeFinali.reduce((s, r) => s + (Number(r.provvigione) || 0), 0);
+
+  ordini.push({
+    mandante,
+    cliente,
+    destinazione,
+    righe: righeFinali,
+    totale,
+    provvigione: commissione,
+    note,
+    data: isoToItaliano(dataInput)
+  });
+
+  righeOrdineBozza = [];
+  document.getElementById("dataOrdine").value = oggiIso();
+  document.getElementById("clienteOrdine").value = "";
+  document.getElementById("destinazioneOrdine").value = "";
+  document.getElementById("prodottoOrdine").value = "";
+  document.getElementById("quantita").value = "1";
+  document.getElementById("prezzoOrdine").value = "";
+  document.getElementById("provOrdine").value = trovaProvvigioneDefault() || "";
+  document.getElementById("noteOrdine").value = "";
+
+  aggiornaBozzaOrdine();
+  salva();
+  mostraAvviso("Ordine salvato");
+}
+
+function eliminaOrdine(indiceReale) {
+  const o = ordini[indiceReale];
+  if (!o) return;
+  if (!confirm(`Vuoi eliminare l'ordine di "${o.cliente}" (${o.data || ""})?`)) return;
+
+  ordini.splice(indiceReale, 1);
+  salva();
+  mostraAvviso("Ordine eliminato");
+}
+
+function formattaTestoOrdine(o) {
+  const ordineNorm = normalizzaOrdine(o);
+  const righe = [
+    `ORDINE - ${ordineNorm.mandante || "Azienda mandante"}`,
+    `Data: ${ordineNorm.data || ""}`,
+    `Cliente: ${ordineNorm.cliente}`
+  ];
+  if (ordineNorm.destinazione) righe.push(`Destinazione merce: ${ordineNorm.destinazione}`);
+  righe.push("Articoli:");
+  ordineNorm.righe.forEach(r => {
+    righe.push(`- ${r.prodotto} x${r.quantita} @ ${euro(r.prezzo)} = ${euro(r.totale)} (provv. ${euro(r.provvigione)})`);
+  });
+  righe.push(`Totale netto: ${euro(ordineNorm.totale)}`);
+  righe.push(`Provvigione totale: ${euro(ordineNorm.provvigione)}`);
+  if (ordineNorm.note) righe.push(`Note: ${ordineNorm.note}`);
+  return righe.join("\n");
+}
+
+async function copiaOrdine(indiceReale) {
+  const o = ordini[indiceReale];
+  if (!o) return;
+  const testo = formattaTestoOrdine(o);
+
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(testo);
+      mostraAvviso("Ordine copiato negli appunti");
+      return;
+    }
+  } catch (e) {}
+
+  const area = document.createElement("textarea");
+  area.value = testo;
+  document.body.appendChild(area);
+  area.select();
+  document.execCommand("copy");
+  document.body.removeChild(area);
+  mostraAvviso("Ordine copiato negli appunti");
+}
+
+async function condividiOrdine(indiceReale) {
+  const o = ordini[indiceReale];
+  if (!o) return;
+  const testo = formattaTestoOrdine(o);
+
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: `Ordine ${o.cliente}`,
+        text: testo
+      });
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+  }
+  copiaOrdine(indiceReale);
+}
+
+function esportaBackup() {
+  const payload = {
+    app: "AGENTE PRO",
+    esportatoIl: new Date().toISOString(),
+    mandanti,
+    clienti,
+    prodotti,
+    ordini
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const dataOggi = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `agente-pro-backup-${dataOggi}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  mostraAvviso("Backup scaricato");
+}
+
+function importaBackup(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const dati = JSON.parse(e.target.result);
+      if (!Array.isArray(dati.clienti) || !Array.isArray(dati.ordini)) {
+        alert("File di backup non valido.");
+        return;
+      }
+      if (!confirm("Vuoi sostituire i dati attuali con quelli del file di backup?")) {
+        return;
+      }
+      mandanti = Array.isArray(dati.mandanti) ? dati.mandanti : [];
+      clienti = dati.clienti;
+      prodotti = Array.isArray(dati.prodotti) ? dati.prodotti : [];
+      ordini = dati.ordini.map(normalizzaOrdine);
+      salva();
+      mostraAvviso("Backup ripristinato");
+    } catch (err) {
+      alert("Impossibile leggere il file di backup.");
+    } finally {
+      event.target.value = "";
+    }
+  };
+  reader.readAsText(file);
+}
+
+function azzeraTuttiDati() {
+  if (!confirm("Vuoi davvero cancellare mandanti, clienti, prodotti e ordini salvati?")) return;
+  if (!confirm("Conferma definitiva: tutti i dati verranno eliminati.")) return;
+
+  mandanti = [];
+  clienti = [];
+  prodotti = [];
+  ordini = [];
+  righeOrdineBozza = [];
+  aggiornaBozzaOrdine();
+  salva();
+  mostraAvviso("Dati azzerati");
+}
+
+function aggiornaSelectMandanti() {
+  const nomiSet = new Set();
+  mandanti.forEach(m => { if (m.nome) nomiSet.add(m.nome); });
+  prodotti.forEach(p => { if (p.mandante) nomiSet.add(p.mandante); });
+  const nomi = Array.from(nomiSet);
+
+  const selProdotto = document.getElementById("mandanteProdotto");
+  const valProdotto = selProdotto.value;
+  selProdotto.innerHTML =
+    '<option value="">Seleziona azienda mandante</option>' +
+    nomi.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+  if (nomi.includes(valProdotto)) selProdotto.value = valProdotto;
+
+  const selFiltroListino = document.getElementById("filtroListinoMandante");
+  const valFiltroListino = selFiltroListino.value;
+  selFiltroListino.innerHTML =
+    '<option value="">Tutti i mandanti</option>' +
+    nomi.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+  if (nomi.includes(valFiltroListino)) selFiltroListino.value = valFiltroListino;
+
+  const selOrdine = document.getElementById("mandanteOrdine");
+  const valOrdine = selOrdine.value;
+  selOrdine.innerHTML =
+    '<option value="">Seleziona azienda mandante</option>' +
+    nomi.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+  if (nomi.includes(valOrdine)) selOrdine.value = valOrdine;
+}
+
+function aggiornaElencoMandanti() {
+  const box = document.getElementById("elencoMandanti");
+  if (!mandanti.length) {
+    box.innerHTML = "Nessuna azienda mandante salvata.";
+    return;
+  }
+
+  box.innerHTML = mandanti.map((m, idx) => {
+    const numArticoli = prodotti.filter(p => (p.mandante || "").toLowerCase() === m.nome.toLowerCase()).length;
+    return `
+      <div class="list-item">
+        <div><b>${escapeHtml(m.nome)}</b></div>
+        <div class="muted">Provvigione base: ${Number(m.provvigione || 0).toFixed(2)}% • Articoli a listino: ${numArticoli}</div>
+        <div class="item-actions">
+          <button type="button" class="btn-small btn-secondary" onclick="usaMandanteInOrdine(${idx})">Usa in ordine</button>
+          <button type="button" class="btn-small btn-danger" onclick="eliminaMandante(${idx})">Elimina</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function aggiornaElencoClienti() {
+  const box = document.getElementById("elencoClienti");
+  if (!clienti.length) {
+    box.innerHTML = "Nessun cliente salvato.";
+    return;
+  }
+
+  box.innerHTML = clienti.map((c, idx) => `
+    <div class="list-item">
+      <div><b>${escapeHtml(c.nome)}</b></div>
+      <div class="muted">Destinazione: ${c.destinazione ? escapeHtml(c.destinazione) : "Non indicata"}</div>
+      <div class="muted">Provvigione: ${Number(c.provvigione || 0).toFixed(2)}%</div>
+      <div class="item-actions">
+        <button type="button" class="btn-small btn-secondary" onclick="usaClienteInOrdine(${idx})">Usa in ordine</button>
+        <button type="button" class="btn-small btn-danger" onclick="eliminaCliente(${idx})">Elimina</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function aggiornaElencoProdotti() {
+  const box = document.getElementById("elencoProdotti");
+  const filtroMandante = document.getElementById("filtroListinoMandante").value;
+
+  const elementi = prodotti
+    .map((p, idx) => ({ p, idx }))
+    .filter(item => !filtroMandante || (item.p.mandante || "") === filtroMandante);
+
+  if (!elementi.length) {
+    box.innerHTML = filtroMandante
+      ? "Nessun articolo a listino per questa mandante."
+      : "Nessun articolo salvato.";
+    return;
+  }
+
+  box.innerHTML = elementi.map(({ p, idx }) => `
+    <div class="list-item">
+      <div><b>${escapeHtml(p.nome)}</b></div>
+      ${p.mandante ? `<div class="muted">Mandante: ${escapeHtml(p.mandante)}</div>` : ""}
+      <div class="muted">Prezzo netto: ${euro(p.prezzo)} • Provvigione: ${Number(p.provvigione || 0).toFixed(2)}%</div>
+      <div class="item-actions">
+        <button type="button" class="btn-small btn-secondary" onclick="usaProdottoInOrdine(${idx})">Usa in ordine</button>
+        <button type="button" class="btn-small btn-danger" onclick="eliminaProdotto(${idx})">Elimina</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function aggiornaRiepilogoMandanti() {
+  const box = document.getElementById("riepilogoMandanti");
+  if (!ordini.length && !mandanti.length) {
+    box.innerHTML = "Nessun dato disponibile.";
+    return;
+  }
+
+  const mappa = {};
+  mandanti.forEach(m => {
+    mappa[m.nome] = { nome: m.nome, ordini: 0, fatturato: 0, provvigioni: 0 };
+  });
+
+  ordini.forEach(rawOrdine => {
+    const o = normalizzaOrdine(rawOrdine);
+    const chiave = o.mandante || "Non specificata";
+    if (!mappa[chiave]) {
+      mappa[chiave] = { nome: chiave, ordini: 0, fatturato: 0, provvigioni: 0 };
+    }
+    mappa[chiave].ordini += 1;
+    mappa[chiave].fatturato += Number(o.totale) || 0;
+    mappa[chiave].provvigioni += Number(o.provvigione) || 0;
+  });
+
+  const righe = Object.values(mappa);
+  if (!righe.length) {
+    box.innerHTML = "Nessun dato disponibile.";
+    return;
+  }
+
+  box.innerHTML = righe.map(r => `
+    <div class="list-item">
+      <div><b>${escapeHtml(r.nome)}</b></div>
+      <div class="muted">Ordini: ${r.ordini} • Fatturato: ${euro(r.fatturato)}</div>
+      <div class="green">Provvigioni: ${euro(r.provvigioni)}</div>
+    </div>
+  `).join("");
+}
+
+function aggiornaFiltriOrdini() {
+  const selectMandante = document.getElementById("filtroMandante");
+  const selectMese = document.getElementById("filtroMese");
+  const mandanteCorrente = selectMandante.value;
+  const meseCorrente = selectMese.value;
+
+  const nomiMandanti = new Set();
+  mandanti.forEach(m => nomiMandanti.add(m.nome));
+  ordini.forEach(o => nomiMandanti.add(o.mandante || "Non specificata"));
+
+  const opzioniMandanti = ['<option value="">Tutte le aziende mandanti</option>'];
+  Array.from(nomiMandanti).forEach(nome => {
+    opzioniMandanti.push(`<option value="${escapeHtml(nome)}">${escapeHtml(nome)}</option>`);
+  });
+  selectMandante.innerHTML = opzioniMandanti.join("");
+  if (Array.from(nomiMandanti).includes(mandanteCorrente)) {
+    selectMandante.value = mandanteCorrente;
+  }
+
+  const mesiSet = new Set();
+  ordini.forEach(o => {
+    const ma = estraiMeseAnno(o.data);
+    if (ma) mesiSet.add(ma);
+  });
+
+  const mesiOrdinati = Array.from(mesiSet).sort((a, b) => {
+    const [ma, aa] = a.split("/").map(Number);
+    const [mb, ab] = b.split("/").map(Number);
+    return (ab - aa) || (mb - ma);
+  });
+
+  const opzioniMesi = ['<option value="">Tutti i mesi</option>'];
+  mesiOrdinati.forEach(ma => {
+    opzioniMesi.push(`<option value="${escapeHtml(ma)}">${escapeHtml(ma)}</option>`);
+  });
+  selectMese.innerHTML = opzioniMesi.join("");
+  if (mesiOrdinati.includes(meseCorrente)) {
+    selectMese.value = meseCorrente;
+  }
+}
+
+function aggiornaStoricoOrdini() {
+  const box = document.getElementById("storicoOrdini");
+  const riepilogoFiltro = document.getElementById("riepilogoFiltroOrdini");
+  const filtroMandante = document.getElementById("filtroMandante").value;
+  const filtroMese = document.getElementById("filtroMese").value;
+
+  if (!ordini.length) {
+    riepilogoFiltro.style.display = "none";
+    box.innerHTML = "Nessun ordine inserito.";
+    return;
+  }
+
+  const ordiniIndicizzati = ordini
+    .map((o, idx) => ({ ordine: normalizzaOrdine(o), indiceReale: idx }))
+    .filter(item => {
+      const okMandante = !filtroMandante || (item.ordine.mandante || "Non specificata") === filtroMandante;
+      const okMese = !filtroMese || estraiMeseAnno(item.ordine.data) === filtroMese;
+      return okMandante && okMese;
+    })
+    .reverse();
+
+  if (!ordiniIndicizzati.length) {
+    riepilogoFiltro.style.display = "none";
+    box.innerHTML = "Nessun ordine trovato con i filtri selezionati.";
+    return;
+  }
+
+  const totFiltrato = ordiniIndicizzati.reduce((t, item) => t + (Number(item.ordine.totale) || 0), 0);
+  const provFiltrata = ordiniIndicizzati.reduce((t, item) => t + (Number(item.ordine.provvigione) || 0), 0);
+
+  riepilogoFiltro.style.display = "block";
+  riepilogoFiltro.innerHTML =
+    `Ordini mostrati: <b>${ordiniIndicizzati.length}</b> • ` +
+    `Fatturato: <b>${euro(totFiltrato)}</b> • ` +
+    `<span class="green">Provvigioni: <b>${euro(provFiltrata)}</b></span>`;
+
+  box.innerHTML = ordiniIndicizzati.map(({ ordine: o, indiceReale }) => {
+    const elencoRigheHtml = (o.righe || []).map(r =>
+      `<div>• ${escapeHtml(r.prodotto)} (x${escapeHtml(r.quantita)}) — ${euro(r.totale)} <span class="green">(provv. ${euro(r.provvigione)})</span></div>`
+    ).join("");
+
+    return `
+      <div class="list-item">
+        <div><b>${escapeHtml(o.cliente)}</b></div>
+        <div class="muted">Mandante: ${escapeHtml(o.mandante || "Non specificata")}</div>
+        ${o.destinazione ? `<div class="muted">Destinazione: ${escapeHtml(o.destinazione)}</div>` : ""}
+        <div style="margin-top:6px">${elencoRigheHtml}</div>
+        <div style="margin-top:6px">Totale: <b>${euro(o.totale)}</b> • <span class="green">Provvigione: ${euro(o.provvigione)}</span></div>
+        ${o.note ? `<div class="muted">Note: ${escapeHtml(o.note)}</div>` : ""}
+        <div class="muted">Data: ${escapeHtml(o.data || "")}</div>
+        <div class="item-actions">
+          <button type="button" class="btn-small btn-secondary" onclick="copiaOrdine(${indiceReale})">Copia ordine</button>
+          <button type="button" class="btn-small btn-neutral" onclick="condividiOrdine(${indiceReale})">Invia / Condividi</button>
+          <button type="button" class="btn-small btn-danger" onclick="eliminaOrdine(${indiceReale})">Elimina ordine</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function aggiornaDatalistProdotti() {
+  const dlProdotti = document.getElementById("listaProdotti");
+  const nomeMandante = document.getElementById("mandanteOrdine").value.trim().toLowerCase();
+
+  const filtrati = nomeMandante
+    ? prodotti.filter(p => (p.mandante || "").toLowerCase() === nomeMandante)
+    : prodotti;
+
+  const elencoDaMostrare = filtrati.length ? filtrati : prodotti;
+  dlProdotti.innerHTML = elencoDaMostrare
+    .map(p => `<option value="${escapeHtml(p.nome)}"></option>`)
+    .join("");
+}
+
+function aggiornaDatalist() {
+  const dlClienti = document.getElementById("listaClienti");
+  dlClienti.innerHTML = clienti.map(c => `<option value="${escapeHtml(c.nome)}"></option>`).join("");
+  aggiornaDatalistProdotti();
+}
+
+function aggiorna() {
+  const ordiniNormalizzati = ordini.map(normalizzaOrdine);
+  const fatturato = ordiniNormalizzati.reduce((t, o) => t + (Number(o.totale) || 0), 0);
+  const provvigioni = ordiniNormalizzati.reduce((t, o) => t + (Number(o.provvigione) || 0), 0);
+
+  document.getElementById("fatturato").innerText = euro(fatturato);
+  document.getElementById("provvigioni").innerText = euro(provvigioni);
+  document.getElementById("ordini").innerText = ordini.length;
+  document.getElementById("contatoriAnagrafica").innerText = `${clienti.length} / ${mandanti.length}`;
+
+  aggiornaSelectMandanti();
+  aggiornaElencoMandanti();
+  aggiornaElencoClienti();
+  aggiornaElencoProdotti();
+  aggiornaRiepilogoMandanti();
+  aggiornaFiltriOrdini();
+  aggiornaStoricoOrdini();
+  aggiornaDatalist();
+}
+
+impostaDataDefault();
+aggiornaBozzaOrdine();
+aggiorna();
+</script>
+
+</body>
+</html>
